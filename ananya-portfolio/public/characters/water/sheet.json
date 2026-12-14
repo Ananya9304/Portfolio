@@ -1,0 +1,10 @@
+{
+  "image": "sheet.webp",
+  "frameWidth": 946,
+  "frameHeight": 360,
+  "rows": 4,
+  "cols": 3,
+  "anchorX": 434,
+  "moves": ["Tide Cut", "Undertow Flip", "Riptide Pierce", "Maelstrom"],
+  "frames": ["wind-up", "strike", "finish"]
+}
