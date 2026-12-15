@@ -133,35 +133,92 @@ a.done .seal { display: inline-block; animation: seal .35s cubic-bezier(.3, 1.6,
 .lead { font-size: clamp(17px, 2vw, 21px); max-width: 34em; margin: 20px 0 32px; }
 .cta { display: flex; gap: 14px; flex-wrap: wrap; }
 
-/* ---------- Techniques: ninja scroll ---------- */
-.scroll { position: relative; container-type: inline-size; padding: 0 clamp(12px, 1.6vw, 18px); }
-.paper { position: relative; color: #2b1a10; padding: clamp(28px, 4vw, 48px) clamp(22px, 3.5vw, 48px);
+/* ---------- Techniques: hanging scrolls / kakejiku (Techniques.tsx) ----------
+   Sequence per scroll: swordsman steps → move (180/120/350ms) → on the strike the scroll
+   unrolls (rod first, then paper + bottom roller travel down, ~600ms), ink fades in top→bottom. */
+.kk { --sh: 380px; --sw: 190px; --sht: 420px; --wood: linear-gradient(#1c0f07, #5a3a20 35%, #7a5232 50%, #3b2414 75%, #160b05);
+  position: relative; }
+@media (max-width: 1023px) { .kk { --sh: 220px; --sw: 150px; --sht: 360px; } }
+@media (max-width: 639px) { .kk { --sh: 200px; } }
+.kk-row { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, var(--sw))); justify-content: center; gap: 40px;
+  transform: translateX(var(--shift, 0px)); transition: transform .7s cubic-bezier(.4, 0, .2, 1); }
+@media (max-width: 1023px) { .kk-row { gap: 28px; } }
+@media (max-width: 639px) { .kk-row { grid-template-columns: repeat(2, minmax(0, min(44vw, 220px))); gap: 22px 16px; } }
+
+.kk-hang { position: relative; display: flex; flex-direction: column; height: var(--sht); padding: 30px 0 15px; transform-origin: 50% 0;
+  filter: drop-shadow(0 10px 14px rgba(0, 0, 0, .5)); }
+@media (max-width: 639px) { .kk-scroll { display: flex; } .kk-hang { flex: 1; height: auto; min-height: 300px; } }
+.kk-scroll:not(.is-on) .kk-hang { visibility: hidden; }
+/* hanging cord: an inverted V from the hook down to the rod ends, plus the hook knot */
+.kk-cord { position: absolute; left: 22%; right: 22%; top: 2px; height: 22px;
   background:
-    linear-gradient(90deg, rgba(92, 52, 18, .5), transparent 6%, transparent 94%, rgba(92, 52, 18, .5)),
-    linear-gradient(rgba(120, 70, 20, .3), transparent 9%, transparent 91%, rgba(120, 70, 20, .35)),
-    repeating-linear-gradient(90deg, rgba(120, 80, 30, .05) 0 2px, transparent 2px 7px),
-    radial-gradient(ellipse at 28% 38%, rgba(255, 250, 235, .6), transparent 60%),
-    radial-gradient(ellipse at 76% 72%, rgba(160, 110, 50, .2), transparent 55%),
-    #ead6ab;
-  box-shadow: inset 0 0 50px rgba(90, 50, 15, .45), 0 18px 40px rgba(0, 0, 0, .55); }
-.rod { position: absolute; top: -14px; bottom: -14px; width: clamp(14px, 1.6vw, 20px); z-index: 2; border-radius: 10px;
-  background: linear-gradient(90deg, #2e1608, #8a4f26 35%, #b9783f 50%, #6b3818 72%, #2e1608); box-shadow: 0 6px 14px rgba(0, 0, 0, .6); }
-.rod.l { left: 0; } .rod.r { right: 0; }
-.rod::before, .rod::after { content: ""; position: absolute; left: -4px; right: -4px; height: 16px; border-radius: 5px; background: linear-gradient(90deg, #6e1015, #e0313a 50%, #6e1015); }
-.rod::before { top: -6px; } .rod::after { bottom: -6px; }
-.cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: clamp(24px, 3vw, 40px); }
-@media (max-width: 1023px) { .cols { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (max-width: 639px) { .cols { grid-template-columns: 1fr; } }
-.kanji { display: block; margin-bottom: 8px; font: 800 clamp(64px, 7vw, 96px)/1 var(--font-display), "Yu Mincho", "Hiragino Mincho ProN", "Noto Serif JP", serif;
-  color: var(--c); -webkit-text-stroke: 1.5px rgba(40, 18, 6, .75); text-shadow: 3px 4px 0 rgba(60, 30, 10, .18); transform: rotate(-4deg); width: max-content; }
-.col h3 { display: flex; align-items: center; gap: 10px; font: 400 clamp(26px, 2.6vw, 34px)/1.05 var(--font-title), var(--font-display), serif; color: #24140a; letter-spacing: .02em; }
-.col .seal { flex: none; display: grid; place-items: center; width: 26px; height: 26px; font: 400 15px/1 var(--font-antique), "Yu Mincho", serif; color: #fff;
-  background: #c8232c; border-radius: 3px; transform: rotate(-8deg); box-shadow: inset 0 0 0 2px #c8232c, inset 0 0 0 3px rgba(255, 255, 255, .7); }
-.col .style { margin: 6px 0 14px; font-size: 14px; font-style: italic; color: rgba(43, 26, 16, .72); }
-.col ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.col li { position: relative; padding-left: 20px; font-weight: 500; }
-.col li::before { content: ""; position: absolute; left: 0; top: .66em; width: 11px; height: 3px; border-radius: 2px; background: #2b1a10; transform: skewX(-20deg); }
-.col li::after { content: ""; position: absolute; left: 0; top: .5em; width: 12px; height: 6px; border: 1.5px solid var(--c); border-radius: 50%; opacity: 0; pointer-events: none; }
+    linear-gradient(to top right, transparent calc(50% - 1px), #c9a46a 50%, transparent calc(50% + 1px)) 0 0 / 50% 100% no-repeat,
+    linear-gradient(to top left, transparent calc(50% - 1px), #c9a46a 50%, transparent calc(50% + 1px)) 100% 0 / 50% 100% no-repeat; }
+.kk-cord::after { content: ""; position: absolute; left: 50%; top: -3px; width: 6px; height: 6px; margin-left: -3px; border-radius: 50%; background: #c9a46a; box-shadow: 0 0 0 1.5px #5a3a20; }
+.kk-rod { position: absolute; left: 4px; right: 4px; top: 22px; height: 9px; border-radius: 3px; background: var(--wood); }
+/* mount: pale cream silk with a faint weave, dark-brown bands above and below the paper */
+.kk-mount { flex: 1; display: flex; margin: 0 10px; padding: 16px 9px 22px;
+  background:
+    repeating-linear-gradient(0deg, rgba(120, 96, 60, .07) 0 1px, transparent 1px 3px),
+    repeating-linear-gradient(90deg, rgba(120, 96, 60, .06) 0 1px, transparent 1px 3px),
+    linear-gradient(90deg, rgba(150, 120, 80, .18), transparent 12%, transparent 88%, rgba(150, 120, 80, .18)),
+    #f1e9d6; }
+.kk-paper { position: relative; flex: 1; display: flex; flex-direction: column; align-items: center; padding: 14px 10px 34px; color: #23160d;
+  border-block: 5px solid #4a2e1a;
+  background: radial-gradient(ellipse at 50% 45%, transparent 55%, rgba(122, 88, 42, .22)), #e9dcc0;
+  box-shadow: inset 0 0 16px rgba(110, 76, 36, .3); }
+.kk-roller { position: absolute; left: 4px; right: 4px; top: calc(100% - 15px); height: 15px; border-radius: 8px; background: var(--wood); }
+.kk-roller::before, .kk-roller::after { content: ""; position: absolute; top: -1px; width: 9px; height: 17px; border-radius: 3px;
+  background: linear-gradient(#3a3a3a, #0b0b0b 45%, #000); }
+.kk-roller::before { left: -7px; } .kk-roller::after { right: -7px; }
+/* ink */
+.kk-kanji { font: 400 56px/1.1 var(--font-brush), "Yu Mincho", serif; color: #140c07; margin-bottom: 6px; }
+.kk-paper h3 { font: 400 15px/1.15 var(--font-title), var(--font-display), serif; letter-spacing: .04em; text-align: center; color: #23160d; margin-bottom: 12px; }
+.kk-paper ul { list-style: none; margin: 0; padding: 0; align-self: stretch; display: grid; gap: 5px; }
+.kk-paper li { position: relative; padding-left: 15px; font-size: 14px; line-height: 1.3; font-weight: 500; }
+.kk-paper li::before { content: ""; position: absolute; left: 0; top: .62em; width: 9px; height: 2.5px; border-radius: 2px 1px; background: #23160d; transform: skewX(-24deg) rotate(-6deg); }
+.kk-seal { position: absolute; right: 9px; bottom: 9px; display: grid; place-items: center; width: 20px; height: 20px; border-radius: 2px;
+  font: 400 12px/1 var(--font-antique), "Yu Mincho", serif; color: #fff4ea; background: #b8202a; transform: rotate(-5deg);
+  box-shadow: inset 0 0 0 1.5px #b8202a, inset 0 0 0 2.5px rgba(255, 240, 230, .6); }
+@media (max-width: 1023px) {
+  .kk-mount { margin: 0 8px; padding: 12px 7px 18px; }
+  .kk-paper { padding: 10px 8px 32px; }
+  .kk-kanji { font-size: 44px; }
+  .kk-paper h3 { margin-bottom: 9px; }
+  .kk-paper ul { gap: 4px; }
+}
+
+/* the swordsman: zero-width box at his body anchor, moved with translateX */
+.kk-char { position: absolute; z-index: 3; left: 0; width: 0; height: var(--sh); pointer-events: none; transition: transform .6s cubic-bezier(.45, 0, .2, 1); }
+.kk-pose { position: absolute; inset: 0; transform-origin: 0 100%; transition: transform .4s ease-out, opacity .5s ease-in; }
+.kk-pose.is-seq { animation: kkIn .3s cubic-bezier(.2, .9, .3, 1) backwards; }
+.kk-pose.is-bow { transform: scaleY(.95) rotate(4deg); }
+.kk-pose.is-out { transform: translateX(-140px) scaleY(.95) rotate(4deg); opacity: 0; transition: transform .5s ease-in, opacity .5s ease-in; }
+/* ready stance: slow breathing (uses `scale`, so it doesn't fight the transforms above) */
+.kk-pose.is-ready { animation: kkIn .3s cubic-bezier(.2, .9, .3, 1) backwards, kkBreathe 1.6s ease-in-out infinite; }
+@keyframes kkBreathe { 50% { scale: 1 1.015; } }
+@keyframes kkIn { from { transform: translateX(-120px); opacity: 0; } }
+.kk-skip { z-index: 4; top: 0; right: 0; }
+@media (max-width: 1023px) { .kk-skip { top: -52px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* below 1024px he performs over the heading: dim it meanwhile */
+  @media (max-width: 1023px) { .kk-sec .head { transition: opacity .3s; } .kk-sec:is([data-phase="seq"], [data-phase="bow"]) .head { opacity: .18; } }
+  /* unroll (not when skipping or already done) */
+  /* 900ms in all (T.unroll): rod drops in, paper + roller roll down, text fades in over the last 300ms, top → bottom */
+  .kk:not([data-phase="done"]) .is-on :is(.kk-cord, .kk-rod) { animation: kkRod .2s ease-out backwards; }
+  .kk:not([data-phase="done"]) .is-on .kk-mount { animation: kkUnroll .75s .15s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .kk:not([data-phase="done"]) .is-on .kk-roller { animation: kkRoll .75s .15s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .kk:not([data-phase="done"]) .is-on :is(.kk-kanji, h3, li, .kk-seal) {
+    animation: kkInk max(150ms, 300ms - var(--k) * 12ms) calc(600ms + var(--k) * 12ms) ease-out backwards; }
+  /* once open, sway from the cord — every scroll on its own rhythm */
+  .is-on .kk-hang { animation: kkSway calc(3.4s + var(--i) * .55s) calc(var(--i) * -.9s) ease-in-out infinite; }
+}
+@keyframes kkRod { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes kkUnroll { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes kkRoll { from { top: 24px; } }
+@keyframes kkInk { from { opacity: 0; transform: translateY(-4px); filter: blur(1.5px); } }
+@keyframes kkSway { 0%, 100% { rotate: 0deg; } 25% { rotate: .6deg; } 75% { rotate: -.6deg; } }
 
 /* ---------- Section intros (SectionIntro.tsx) ---------- */
 .intro { position: relative; }
@@ -186,7 +243,7 @@ a.done .seal { display: inline-block; animation: seal .35s cubic-bezier(.3, 1.6,
 .intro-skip:is(:hover, :focus-visible) { color: var(--ink); border-color: var(--red); }
 @media (max-width: 767px) { .intro-char { --sh: 170px; left: 30%; } }
 /* slight screen shake on every strike */
-html.shaking :is(.scene, .fx, .intro[data-phase="move"]) { animation: screenShake .26s linear; }
+html.shaking :is(.scene, .fx, .intro[data-phase="move"], .kk[data-phase="seq"]) { animation: screenShake .26s linear; }
 @keyframes screenShake { 20% { translate: -5px 2px; } 40% { translate: 4px -3px; } 60% { translate: -3px 2px; } 80% { translate: 2px -1px; } }
 
 /* ---------- Element-styled reveals. Timings must match REVEALS in SectionIntro.tsx ---------- */
@@ -196,17 +253,6 @@ html.shaking :is(.scene, .fx, .intro[data-phase="move"]) { animation: screenShak
   .intro:not([data-phase="reveal"]):not([data-phase="done"]) section > .wrap { opacity: 0; transform: translateY(30px); }
   .intro[data-phase="reveal"] section > .wrap { animation: rvWrap .35s ease-out backwards; }
   .intro[data-phase="reveal"] :is(h2, .head p, .contact .wrap > p) { animation: rvHead .45s ease-out backwards; }
-
-  /* water: scroll unrolls from the centre (0–700ms) → wave mask sweeps (600–1300) → skills drop in with ripples → seals stamp */
-  .intro[data-el="water"][data-phase="reveal"] .paper { animation: unroll .7s cubic-bezier(.6, 0, .2, 1) backwards; }
-  .intro[data-el="water"][data-phase="reveal"] .rod.l { animation: rodL .7s cubic-bezier(.6, 0, .2, 1) backwards; }
-  .intro[data-el="water"][data-phase="reveal"] .rod.r { animation: rodR .7s cubic-bezier(.6, 0, .2, 1) backwards; }
-  .intro[data-el="water"][data-phase="reveal"] .cols {
-    -webkit-mask: var(--wave) 0 0 / 250% 100% no-repeat; mask: var(--wave) 0 0 / 250% 100% no-repeat;
-    animation: wave .7s .6s cubic-bezier(.45, .05, .35, 1) backwards; }
-  .intro[data-el="water"][data-phase="reveal"] .col li { animation: drop .42s calc(1200ms + (var(--i) + var(--col)) * 60ms) cubic-bezier(.3, 1.4, .5, 1) backwards; }
-  .intro[data-el="water"][data-phase="reveal"] .col li::after { animation: ripple .6s calc(1450ms + (var(--i) + var(--col)) * 60ms) ease-out; }
-  .intro[data-el="water"][data-phase="reveal"] .col .seal { animation: sealIn .4s calc(2100ms + var(--col) * 80ms) cubic-bezier(.3, 1.5, .5, 1) backwards; }
 
   /* volt: violet flash → 150ms jitter → lightning crackles once around the border */
   .intro[data-el="volt"][data-phase="reveal"] .p { animation: voltIn .65s calc(150ms + var(--rv-i, 0) * 180ms) linear backwards; }
@@ -226,15 +272,8 @@ html.shaking :is(.scene, .fx, .intro[data-phase="move"]) { animation: screenShak
   .intro[data-el="flame"][data-phase="reveal"] .contact :is(h2, .wrap > p) { animation-delay: calc(var(--contact-start, 0ms) - 150ms); }
   .intro[data-el="flame"][data-phase="reveal"] .contact :is(.mail, .links > *) { animation: ignite .7s calc(var(--contact-start, 0ms) + var(--rv-i, 0) * 220ms) ease-out backwards; }
 }
-:root { --wave: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 300 100' preserveAspectRatio='none'%3E%3Cpath d='M0 0H140C152 10 128 20 140 30S152 50 140 60 128 80 140 100H0Z'/%3E%3C/svg%3E"); }
 @keyframes rvWrap { from { opacity: 0; transform: translateY(30px); } }
 @keyframes rvHead { from { opacity: 0; translate: -24px 12px; } }
-@keyframes unroll { from { clip-path: inset(0 50% 0 50%); } to { clip-path: inset(0 0 0 0); } }
-@keyframes rodL { from { transform: translateX(calc(50cqw - 20px)); } }
-@keyframes rodR { from { transform: translateX(calc(-50cqw + 20px)); } }
-@keyframes wave { from { -webkit-mask-position: 100% 0; mask-position: 100% 0; } }
-@keyframes drop { 0% { opacity: 0; transform: translateY(-24px) scale(.7, 1.35); } 60% { opacity: 1; transform: translateY(2px) scale(1.06, .9); } 100% { transform: none; } }
-@keyframes ripple { from { opacity: .9; transform: scale(.4); } to { opacity: 0; transform: scale(3); } }
 @keyframes sealIn { from { opacity: 0; scale: 1.8; rotate: -20deg; } }
 @keyframes voltIn {
   0% { opacity: 0; filter: brightness(3) saturate(0); }

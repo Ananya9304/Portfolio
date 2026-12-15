@@ -4,17 +4,21 @@
 
 export type MoveName = "water" | "volt" | "wind" | "flame";
 
+/** A skill group, shown as one hanging scroll in Techniques. */
 export type Technique = {
-  move: MoveName;
+  title: string;
   kanji: string;
-  name: string;
-  role: string;
-  color: string;
-  /** Path inside /public, e.g. "/characters/water.png". Empty = built-in silhouette. */
-  img: string;
-  /** Character sprite sheet for this move (rows = moves, cols = wind-up/strike/finish). Falls back to a silhouette until the files exist. */
-  sprite?: { src: string; meta: string };
+  /** Which move row of the water swordsman's sprite sheet plays before this scroll unrolls. */
+  row: number;
   skills: string[];
+};
+
+/** Section-intro characters. Sprite sheets: rows = moves, cols = wind-up/strike/finish (falls back to a silhouette until the files exist). */
+export const CHARACTERS: Record<MoveName, { sprite: { src: string; meta: string } }> = {
+  water: { sprite: { src: "/characters/water/sheet.webp", meta: "/characters/water/sheet.json" } },
+  volt: { sprite: { src: "/characters/volt/sheet.webp", meta: "/characters/volt/sheet.json" } },
+  wind: { sprite: { src: "/characters/wind/sheet.webp", meta: "/characters/wind/sheet.json" } },
+  flame: { sprite: { src: "/characters/flame/sheet.webp", meta: "/characters/flame/sheet.json" } },
 };
 
 export type Project = {
@@ -44,46 +48,15 @@ export const PROFILE = {
 };
 
 export const TECHNIQUES: Technique[] = [
+  { title: "Programming Languages", kanji: "言", row: 0, skills: ["C++", "Python", "JavaScript", "TypeScript"] },
   {
-    move: "water",
-    kanji: "水",
-    name: "Tide Cut",
-    role: "Frontend",
-    color: "#3aa0ff",
-    img: "",
-    sprite: { src: "/characters/water/sheet.webp", meta: "/characters/water/sheet.json" },
-    skills: ["React.js", "Next.js", "TypeScript", "Tailwind CSS", "HTML5", "CSS3"],
+    title: "Full Stack",
+    kanji: "築",
+    row: 1,
+    skills: ["React.js", "Next.js", "HTML5", "CSS3", "Tailwind CSS", "Node.js", "Express.js", "REST API Design"],
   },
-  {
-    move: "volt",
-    kanji: "雷",
-    name: "Storm Step",
-    role: "Backend & APIs",
-    color: "#ffd400",
-    img: "",
-    sprite: { src: "/characters/volt/sheet.webp", meta: "/characters/volt/sheet.json" },
-    skills: ["Node.js", "Express.js", "REST API design", "Microservices", "Better-Auth OAuth"],
-  },
-  {
-    move: "wind",
-    kanji: "風",
-    name: "Gale Edge",
-    role: "Data & DevOps",
-    color: "#4fd99a",
-    img: "",
-    sprite: { src: "/characters/wind/sheet.webp", meta: "/characters/wind/sheet.json" },
-    skills: ["MongoDB", "Redis", "Kafka", "Docker", "Docker Compose", "Git"],
-  },
-  {
-    move: "flame",
-    kanji: "炎",
-    name: "Ember Arc",
-    role: "Languages & CS core",
-    color: "#ff7a1a",
-    img: "",
-    sprite: { src: "/characters/flame/sheet.webp", meta: "/characters/flame/sheet.json" },
-    skills: ["C++", "Python", "JavaScript", "DSA", "OOP", "System design"],
-  },
+  { title: "Database & DevOps Tools", kanji: "蔵", row: 2, skills: ["MongoDB", "Redis", "Docker", "Git"] },
+  { title: "Concepts", kanji: "理", row: 3, skills: ["OOP", "Data Structures & Algorithms (DSA)", "Microservice Architecture"] },
 ];
 
 export const PROJECTS: Project[] = [
