@@ -22,13 +22,14 @@ export const CHARACTERS: Record<MoveName, { sprite: { src: string; meta: string 
 };
 
 export type Project = {
-  rank: string;
   name: string;
-  date: string;
-  color: string;
+  tagline: string;
+  highlights: string[];
   stack: string[];
-  points: string[];
+  /** GitHub repo (or profile) URL. */
   link: string;
+  /** Live site, if any — shows a "Live ↗" button. */
+  live?: string;
 };
 
 export const PROFILE = {
@@ -61,30 +62,18 @@ export const TECHNIQUES: Technique[] = [
 
 export const PROJECTS: Project[] = [
   {
-    rank: "S-rank mission",
     name: "CEditor — Code Editor",
-    date: "Jan 2026 – Mar 2026",
-    color: "#3aa0ff",
-    stack: ["Next.js", "Docker", "Kafka", "Redis", "MongoDB", "System design"],
-    points: [
-      "Microservices architecture with circuit breakers, so one failing service doesn't take the system down.",
-      "Write-through caching: data persists to MongoDB first, then Redis, so reads are served from cache.",
-      "Docker Compose + Kafka for event-driven communication, Better-Auth OAuth and XSS sanitization for secure real-time editing.",
-    ],
-    link: "https://github.com/Ananya9304", // replace with the repo or live URL
+    tagline: "A real-time code editor built on microservices",
+    highlights: ["Circuit-breaker microservices", "Write-through cache: MongoDB → Redis", "Kafka events · OAuth · XSS-safe"],
+    stack: ["Next.js", "Docker", "Kafka", "Redis", "MongoDB"],
+    link: "https://github.com/sayanChaterjee/browser-editor",
   },
   {
-    rank: "A-rank mission",
     name: "AI Resume Analyzer",
-    date: "Oct 2025 – Nov 2025",
-    color: "#ff7a1a",
-    stack: ["React.js", "React Router", "Puter.js", "AI APIs"],
-    points: [
-      "Full-stack AI web app with authentication and cloud storage via the Puter.js API.",
-      "PDF-to-image conversion plus AI feedback that returns structured scores and suggestions.",
-      "Reusable modular UI components, deployed on Puter with user data management.",
-    ],
-    link: "https://github.com/Ananya9304", // replace with the repo or live URL
+    tagline: "Upload a resume, get AI scores & suggestions",
+    highlights: ["PDF → image → AI analysis", "Structured scores & tips", "Auth + cloud storage with Puter.js"],
+    stack: ["React", "React Router", "Puter.js", "AI APIs"],
+    link: "https://github.com/Ananya9304/ai-resume-analyzer",
   },
 ];
 

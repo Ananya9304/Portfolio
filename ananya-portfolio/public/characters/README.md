@@ -5,14 +5,14 @@ Each section intro has a character. Put its sprite sheet in the folder named aft
 | Section                    | Folder               |
 | -------------------------- | -------------------- |
 | Techniques                 | `water/` (done)      |
-| Projects                   | `volt/`              |
+| Projects                   | `volt/` (done)       |
 | Leadership & Achievements  | `wind/`              |
 | Journey & Contact          | `flame/`             |
 
 Each folder needs two files:
 
 - `sheet.webp` — transparent sprite sheet. One row per move; columns are wind-up, strike, finish.
-  The character should face right.
+  The character should face right (exception: `volt/` faces left — she runs right → left across Projects).
 - `sheet.json` — for example:
 
 ```json

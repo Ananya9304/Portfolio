@@ -7,7 +7,7 @@ import type { MoveName } from "@/data/portfolio";
 
 type Pt = [number, number];
 type Effect = { dur: number; draw: (p: number) => void; t?: number };
-type Particle = { x: number; y: number; vx: number; vy: number; l: number; d: number; s: number; rgb: string; petal?: boolean; rot?: number; vr?: number };
+type Particle = { x: number; y: number; vx: number; vy: number; l: number; d: number; s: number; rgb: string; petal?: boolean; star?: boolean; rot?: number; vr?: number };
 
 export type FxEngine = {
   play: (name: MoveName | "slash", ...args: number[]) => void;
@@ -84,20 +84,21 @@ export function createFx(cv: HTMLCanvasElement): FxEngine {
     },
 
     volt() {
-      flash = 0.8; flashCol = "236,222,255"; // pale lavender
-      const bolt = () => {
-        const pts: Pt[] = []; let y = H * R(0.25, 0.45);
-        for (let i = 0; i <= 24; i++) { y += R(-1, 1) * H * 0.08; y = Math.max(H * 0.1, Math.min(H * 0.9, y)); pts.push([(W * i) / 24, y]); }
-        return pts;
-      };
-      let a = bolt(), b = bolt();
-      return { dur: 1100, draw(p) {
-        if (Math.random() < 0.35) { a = bolt(); b = bolt(); }
-        if (Math.random() < 0.15) flash = 0.35;
-        const k = trail(a, p, "#b45cff", 8, "#ff5cc8", 3);
-        trail(a, p, "#f3e6ff", 2, "#ff5cc8", 3); // hot white core inside the violet bolt
-        trail(b, p, "#ff5cc8", 3, "#ff5cc8", 3);
-        if (k) spray(k[0], k[1], "255,140,220", 5);
+      // A flowing purple/pink wave (like water), sweeping right → left — the way the volt girl strikes — with pink sparkles.
+      const pts: Pt[] = [], cy = H * 0.48, ph = R(0, Math.PI);
+      for (let i = 0; i <= 140; i++) { const t = i / 140; pts.push([W * (1.05 - 1.1 * t), cy + Math.sin(t * Math.PI * 2.6 + ph) * H * 0.18 * (1 - t * 0.3)]); }
+      const layers: [number, string, number][] = [[0, "#f3d9ff", 11], [15, "#b45cff", 18], [-13, "#7a2cd6", 12], [28, "#ff5cc8", 6]];
+      return { dur: 1500, draw(p) {
+        let k: Pt | undefined;
+        layers.forEach(([o, col, w]) => {
+          const r = trail(pts.map(q => [q[0], q[1] + o] as Pt), p, col, w, "#b45cff");
+          if (!o) k = r;
+        });
+        if (k && p < 0.65) {
+          spray(k[0], k[1], "255,140,220", 3);
+          for (let n = 0; n < 2; n++) // twinkling 4-point sparkles scattered around the crest
+            parts.push({ x: k[0] + R(-40, 40), y: k[1] + R(-50, 50), vx: R(-1, 1), vy: R(-1.2, 0.4), l: 1, d: R(0.02, 0.04), s: R(3, 7), rgb: n ? "255,92,200" : "255,214,245", star: true });
+        }
       } };
     },
 
@@ -150,13 +151,17 @@ export function createFx(cv: HTMLCanvasElement): FxEngine {
     c.save(); c.globalCompositeOperation = "lighter";
     for (let i = parts.length - 1; i >= 0; i--) {
       const q = parts[i];
-      q.x += q.vx; q.y += q.vy; q.vy += q.petal ? 0.012 : 0.05; q.l -= q.d;
+      q.x += q.vx; q.y += q.vy; q.vy += q.petal || q.star ? 0.012 : 0.05; q.l -= q.d;
       if (q.l <= 0) { parts.splice(i, 1); continue; }
       c.fillStyle = `rgba(${q.rgb},${q.l})`;
       c.beginPath();
       if (q.petal) {
         q.rot! += q.vr!;
         c.ellipse(q.x, q.y, q.s, q.s * 0.45, q.rot!, 0, 7); // tumbling petal
+      } else if (q.star) {
+        const r = q.s * (0.6 + 0.4 * Math.sin(q.l * 18)), t = r * 0.22; // twinkle: 4-point star
+        c.moveTo(q.x, q.y - r); c.lineTo(q.x + t, q.y - t); c.lineTo(q.x + r, q.y); c.lineTo(q.x + t, q.y + t);
+        c.lineTo(q.x, q.y + r); c.lineTo(q.x - t, q.y + t); c.lineTo(q.x - r, q.y); c.lineTo(q.x - t, q.y - t); c.closePath();
       } else c.arc(q.x, q.y, q.s * q.l, 0, 7);
       c.fill();
     }

@@ -23,8 +23,8 @@ button { font: inherit; cursor: pointer; }
 .wrap { max-width: 1240px; margin: 0 auto; padding: 0 clamp(16px, 4vw, 40px); }
 section { padding: clamp(64px, 10vw, 120px) 0; }
 .alt { background: transparent; }
-/* Glass panel: shared by project cards and the text-heavy blocks */
-.p, .two > div, .steps, .contact .wrap {
+/* Glass panel: shared by the text-heavy blocks */
+.two > div, .steps, .contact .wrap {
   background: var(--panel);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -243,21 +243,15 @@ a.done .seal { display: inline-block; animation: seal .35s cubic-bezier(.3, 1.6,
 .intro-skip:is(:hover, :focus-visible) { color: var(--ink); border-color: var(--red); }
 @media (max-width: 767px) { .intro-char { --sh: 170px; left: 30%; } }
 /* slight screen shake on every strike */
-html.shaking :is(.scene, .fx, .intro[data-phase="move"], .kk[data-phase="seq"]) { animation: screenShake .26s linear; }
+html.shaking :is(.scene, .fx, .intro[data-phase="move"], .kk[data-phase="seq"], .um[data-phase="seq"]) { animation: screenShake .26s linear; }
 @keyframes screenShake { 20% { translate: -5px 2px; } 40% { translate: 4px -3px; } 60% { translate: -3px 2px; } 80% { translate: 2px -1px; } }
 
 /* ---------- Element-styled reveals. Timings must match REVEALS in SectionIntro.tsx ---------- */
-@property --va { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
 @media (prefers-reduced-motion: no-preference) {
   /* content waits hidden for its intro */
   .intro:not([data-phase="reveal"]):not([data-phase="done"]) section > .wrap { opacity: 0; transform: translateY(30px); }
   .intro[data-phase="reveal"] section > .wrap { animation: rvWrap .35s ease-out backwards; }
   .intro[data-phase="reveal"] :is(h2, .head p, .contact .wrap > p) { animation: rvHead .45s ease-out backwards; }
-
-  /* volt: violet flash → 150ms jitter → lightning crackles once around the border */
-  .intro[data-el="volt"][data-phase="reveal"] .p { animation: voltIn .65s calc(150ms + var(--rv-i, 0) * 180ms) linear backwards; }
-  .intro[data-el="volt"][data-phase="reveal"] .p::before { animation: voltFlash .4s calc(150ms + var(--rv-i, 0) * 180ms) ease-out; }
-  .intro[data-el="volt"][data-phase="reveal"] .p::after { animation: crackle .6s calc(250ms + var(--rv-i, 0) * 180ms) linear; }
 
   /* wind: rows blow in from the left, blurred and skewed, then settle (+ petals) */
   .intro[data-el="wind"][data-phase="reveal"] .row { animation: gust .7s calc(100ms + var(--rv-i, 0) * 90ms) cubic-bezier(.2, .8, .3, 1) backwards; }
@@ -275,14 +269,6 @@ html.shaking :is(.scene, .fx, .intro[data-phase="move"], .kk[data-phase="seq"]) 
 @keyframes rvWrap { from { opacity: 0; transform: translateY(30px); } }
 @keyframes rvHead { from { opacity: 0; translate: -24px 12px; } }
 @keyframes sealIn { from { opacity: 0; scale: 1.8; rotate: -20deg; } }
-@keyframes voltIn {
-  0% { opacity: 0; filter: brightness(3) saturate(0); }
-  8% { opacity: 1; filter: brightness(2.2) drop-shadow(0 0 24px #b45cff); }
-  12% { translate: -4px 1px; } 16% { translate: 4px -2px; } 20% { translate: -3px 2px; } 24% { translate: 3px 0; } 28% { translate: -1px -1px; }
-  31% { translate: 0 0; filter: brightness(1.3) drop-shadow(0 0 12px #b45cff); }
-  100% { filter: none; } }
-@keyframes voltFlash { from { opacity: 1; } to { opacity: 0; } }
-@keyframes crackle { 0% { opacity: 1; --va: 0deg; } 15% { opacity: .35; } 22% { opacity: 1; } 40% { opacity: .55; } 50% { opacity: 1; } 100% { opacity: 0; --va: 360deg; } }
 @keyframes gust { 0% { opacity: 0; transform: translateX(-70px) skewX(-14deg); filter: blur(6px); } 60% { opacity: 1; transform: translateX(6px) skewX(4deg); filter: blur(0); } 100% { transform: none; } }
 @keyframes burnIn { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes stLine { from { border-top-color: transparent; } }
@@ -290,14 +276,6 @@ html.shaking :is(.scene, .fx, .intro[data-phase="move"], .kk[data-phase="seq"]) 
 @keyframes ember { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--dx, 4px), -26px); opacity: 0; } }
 @keyframes ignite { 0% { opacity: 0; filter: brightness(.3); } 35% { opacity: 1; filter: brightness(1.6); box-shadow: 0 0 0 1px #ff7a1a, 0 0 26px 6px rgba(255, 122, 26, .75); color: #ffd9a8; } 100% { filter: none; } }
 
-/* volt flash + lightning ring live on the project card's pseudo-elements */
-.p { position: relative; }
-.p::before { content: ""; position: absolute; inset: 0; z-index: 2; pointer-events: none; opacity: 0;
-  background: radial-gradient(circle at 30% 40%, rgba(236, 222, 255, .9), rgba(180, 92, 255, .5) 40%, transparent 75%); }
-.p::after { content: ""; position: absolute; inset: 0; z-index: 3; padding: 2px; pointer-events: none; opacity: 0;
-  background: conic-gradient(from var(--va), transparent 0 55%, #ff5cc8 70%, #fff 76%, #b45cff 82%, transparent 92%);
-  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor;
-  mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); filter: drop-shadow(0 0 4px #ff5cc8); }
 /* wind petals drifting across during the reveal */
 .petals { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
 .petals i { position: absolute; left: -20px; top: var(--y); width: var(--s); height: calc(var(--s) * .6); border-radius: 100% 0 100% 0; opacity: 0;
@@ -310,20 +288,130 @@ html.shaking :is(.scene, .fx, .intro[data-phase="move"], .kk[data-phase="seq"]) 
 .burn i:nth-child(1) { left: 14%; --dx: -5px; } .burn i:nth-child(2) { left: 38%; --dx: 6px; animation-delay: -.2s !important; }
 .burn i:nth-child(3) { left: 63%; --dx: -3px; animation-delay: -.35s !important; } .burn i:nth-child(4) { left: 86%; --dx: 4px; animation-delay: -.1s !important; }
 
-/* ---------- Projects ---------- */
-.proj { display: grid; gap: 24px; }
-.p { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.4fr); border-left: 4px solid var(--c); overflow: hidden; }
-.p .art { min-height: 240px; position: relative; overflow: hidden; }
-.p .art svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.p .tx { padding: clamp(20px, 4vw, 36px); }
-.p .rank { font-weight: 700; color: var(--c); font-size: 14px; }
-.p h3 { font-size: clamp(26px, 3vw, 34px); margin: 6px 0 14px; }
-.p .pts { color: var(--mute); margin: 0 0 16px; padding-left: 18px; }
-.p .pts li { margin-bottom: 6px; }
-.p .stack { list-style: none; padding: 0; margin: 0 0 18px; display: flex; gap: 8px; flex-wrap: wrap; }
-.p .stack li { font-size: 13px; padding: 3px 10px; background: var(--chip); border-radius: 2px; }
-.p a { font-weight: 700; text-decoration-color: var(--c); text-underline-offset: 4px; }
-@media (max-width: 760px) { .p { grid-template-columns: 1fr; } .p .art { min-height: 150px; } }
+/* ---------- Projects: Japanese umbrellas / wagasa (Projects.tsx) ----------
+   Sequence: girl runs in (600ms) → 2 moves (260/160/450ms, 300ms apart) → purple canopy springs open (700ms),
+   text line by line (120ms apart) → 800ms → dash left (600ms) → 2 moves → red opens → 600ms → leap out (600ms).
+   Each umbrella image is drawn twice: the pole (below --cb) and the canopy (above it, squeezed while closed).
+   The pole layer is stretched down (--stretch) so the text fits above the ground; Projects.tsx sets --stretch,
+   --ah (art height = ground line) on each umbrella and --gh (shared ground line) on the stage. */
+.um { --uw: min(560px, calc(50vw - 52px)); --sh: 330px; --ih: calc(var(--uw) / var(--ar, 1.12)); position: relative; }
+@media (max-width: 1023px) { .um { --uw: min(380px, calc(50vw - 40px)); --sh: 250px; } }
+@media (max-width: 639px) { .um { --uw: 88vw; --sh: 200px; } }
+/* overflow-x: clip keeps her off-screen entry/exit positions from widening the page (vertical stays visible) */
+.um-sec { position: relative; overflow-x: clip; }
+.um-sec > .wrap { position: relative; z-index: 1; }
+.um-stage { position: relative; display: flex; justify-content: space-between; align-items: flex-start; max-width: calc(2 * var(--uw) + 120px); margin: 0 auto; }
+/* shared ground line the poles stand on: runs between the two feet (.553 / .514 of the width, as ART.foot in
+   Projects.tsx), fading out past them */
+.um-stage::before { content: ""; position: absolute; left: calc(var(--uw) * .553 - 60px); right: calc(var(--uw) * .486 - 60px); top: var(--gh, calc(var(--uw) * .9)); height: 1px; pointer-events: none;
+  background: linear-gradient(90deg, transparent, rgba(255, 179, 92, .26) 60px, rgba(255, 179, 92, .26) calc(100% - 60px), transparent); }
+.um-item { position: relative; width: var(--uw); }
+/* pivots at the pole's foot: hover tilt (outer) and idle sway (inner) */
+.um-tilt, .um-sway { position: relative; transform-origin: calc(var(--fx) * 100%) var(--ah, var(--ih)); }
+.um-tilt { transition: rotate .5s cubic-bezier(.3, 1.4, .5, 1); }
+.um-art { position: relative; height: var(--ah, var(--ih)); filter: drop-shadow(0 14px 14px rgba(0, 0, 0, .45)); }
+.um-art img { position: absolute; left: 0; top: 0; display: block; width: 100%; height: auto; user-select: none; -webkit-user-drag: none; }
+.um-pole { clip-path: inset(calc(var(--cb) * 100%) 0 0 0); scale: 1 var(--stretch, 1); transform-origin: 50% calc(var(--cb) * 100%); }
+.um-canopy { clip-path: inset(0 0 calc((1 - var(--cb)) * 100% - 1px) 0); transform-origin: calc(var(--px) * 100%) 0; }
+.um-item:not(.is-open) .um-canopy { scale: .15 1; }
+.um-ground { position: absolute; left: calc(var(--fx) * 100% - 22%); width: 44%; bottom: -7px; height: 14px; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(0, 0, 0, .55), transparent); }
+
+/* project text: in the shade under the canopy, beside the pole (red: left of it, purple: right of it), above the ground.
+   top = canopy bottom + 14px (TEXT_GAP in Projects.tsx) */
+.um-text { position: absolute; z-index: 1; isolation: isolate; top: calc(var(--cb) * var(--ih) + 14px); width: 45%; color: var(--ink); transition: opacity .3s; }
+.um-red .um-text { left: calc((var(--px) - .49) * 100%); }
+.um-purple .um-text { left: calc((var(--px) + .045) * 100%); }
+.um-item:not(.is-open) .um-text { opacity: 0; pointer-events: none; }
+.um-text::before { content: ""; position: absolute; z-index: -1; inset: -22px -28px; pointer-events: none;
+  background: radial-gradient(closest-side, rgba(12, 5, 4, .78), rgba(12, 5, 4, .5) 60%, transparent); }
+.um-text h3 { font: 400 26px/1.1 var(--font-title), var(--font-display), serif; letter-spacing: .03em; color: #f6ead8;
+  text-shadow: 0 2px 6px rgba(8, 3, 2, .9), 0 0 2px rgba(8, 3, 2, .8); transition: text-shadow .4s; }
+/* short red brush stroke under the name */
+.um-text h3::after { content: ""; display: block; width: 64px; height: 8px; margin-top: 5px;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 10' preserveAspectRatio='none'%3E%3Cpath d='M1 6.4Q18 2.6 44 3.1T79 1.8Q66 5.4 41 6.5T5 9.2Q-.5 8.4 1 6.4Z' fill='%23e0313a'/%3E%3C/svg%3E") 0 0 / 100% 100% no-repeat; }
+.um-tagline { margin: 10px 0 10px; font-size: 15px; line-height: 1.35; font-style: italic; color: #ffcf8a; text-shadow: 0 1px 4px rgba(8, 3, 2, .9); }
+.um-hl { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 4px; }
+.um-hl li { position: relative; padding-left: 20px; font-size: 14px; line-height: 1.4; color: #f1e2cc; text-shadow: 0 1px 3px rgba(8, 3, 2, .9); transition: text-shadow .4s; }
+.um-hl li::before { content: "✿"; position: absolute; left: 0; top: 0; font-size: 13px; line-height: 1.5; color: var(--ac); }
+.um-tags { list-style: none; margin: 0 0 12px; padding: 0; display: flex; flex-wrap: wrap; gap: 5px; }
+.um-tags li { font-size: 12px; line-height: 1.6; padding: 0 9px; border-radius: 999px; color: #f3e4d0;
+  background: rgba(20, 10, 8, .55); border: 1px solid color-mix(in srgb, var(--ac) 40%, transparent); }
+/* GitHub ↗ / Live ↗: small outlined pills in the umbrella's colour */
+.um-links { display: flex; flex-wrap: wrap; gap: 8px; }
+.um-links a { display: inline-flex; align-items: center; min-height: 32px; padding: 0 14px; border-radius: 999px; font-size: 13px; font-weight: 700; letter-spacing: .02em;
+  color: var(--ac); text-decoration: none; border: 1.5px solid var(--ac); background: rgba(20, 10, 8, .45); transition: background-color .25s, color .25s, box-shadow .25s; }
+.um-links a:is(:hover, :focus-visible) { color: #1a0c08; background: var(--ac); box-shadow: 0 0 14px color-mix(in srgb, var(--ac) 50%, transparent); }
+/* hover: the umbrella tilts a little and its text glows faintly */
+@media (hover: hover) {
+  .um-red:hover .um-tilt { rotate: -1.2deg; }
+  .um-purple:hover .um-tilt { rotate: 1.2deg; }
+}
+.um-item.is-open:is(:hover, :focus-within) .um-text h3 { text-shadow: 0 2px 6px rgba(8, 3, 2, .9), 0 0 14px color-mix(in srgb, var(--ac) 60%, transparent); }
+.um-item.is-open:is(:hover, :focus-within) .um-hl li { text-shadow: 0 1px 3px rgba(8, 3, 2, .9), 0 0 10px color-mix(in srgb, var(--ac) 35%, transparent); }
+
+/* petals: a burst as each canopy opens, then a slow drift across the section once it's done */
+.um-burst { position: absolute; left: 0; right: 0; top: 0; height: var(--ih); pointer-events: none; }
+.um-burst i, .um-drift i { position: absolute; width: var(--s); height: calc(var(--s) * .6); border-radius: 100% 0 100% 0; opacity: 0;
+  background: linear-gradient(135deg, #ffd6e6, #ff8fbf); }
+.um-burst i { left: var(--x); top: 22%; }
+.um-drift { position: absolute; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+.um-drift i { left: -24px; top: var(--y); animation: umDrift var(--t) var(--d) linear infinite; }
+
+/* the volt girl: zero-width box at her body anchor, moved with translate (she faces left) */
+.um-char { position: absolute; z-index: 3; left: 0; top: 0; width: 0; height: var(--sh); pointer-events: none;
+  transition: transform .6s cubic-bezier(.45, 0, .2, 1); }
+.um-char.is-run { transition-timing-function: cubic-bezier(.2, .6, .35, 1); }
+.um-char.is-leap { transition: transform .6s cubic-bezier(.45, 0, .8, .5); }
+.um-pose { position: absolute; inset: 0; transform-origin: 0 100%; }
+.um-pose.is-run { animation: umRun .2s ease-in-out infinite alternate; }
+.um-pose.is-dash { animation: umRun .15s ease-in-out infinite alternate; }
+.um-pose.is-still { animation: kkBreathe 1.6s ease-in-out infinite; }
+.um-pose.is-leap { animation: umLeap .6s ease-in forwards; }
+.um-sil { scale: -1 1; }
+/* violet afterimages: follow her path a little late, only visible while she dashes */
+.um-ghost { z-index: 2; opacity: 0;
+  filter: grayscale(1) sepia(1) hue-rotate(225deg) saturate(5) brightness(1.1) drop-shadow(0 0 10px #b45cff);
+  transition: transform .6s cubic-bezier(.45, 0, .2, 1) calc(var(--g) * 55ms), opacity .35s ease-out; }
+.um[data-dash] .um-ghost { opacity: calc(.5 - var(--g) * .12); transition: transform .6s cubic-bezier(.45, 0, .2, 1) calc(var(--g) * 55ms), opacity .08s; }
+.um-ghost .um-pose { rotate: -4deg; }
+.um-skip { z-index: 4; top: 0; right: 0; }
+
+@media (max-width: 639px) {
+  /* stacked; the first umbrella she opens (purple) on top */
+  .um-stage { flex-direction: column; align-items: center; gap: 112px; padding-top: 24px; }
+  .um-stage::before { display: none; }
+  .um-purple { order: -1; }
+  /* text centred under the canopy, over the pole, on a dark backing */
+  .um-red .um-text, .um-purple .um-text { left: 4%; width: 92%; padding: 14px 16px 14px; background: rgba(20, 10, 8, .6); border-radius: 12px; }
+  .um-text::before { display: none; }
+  .um-text h3 { font-size: 20px; }
+}
+@media (max-width: 1023px) { .um-skip { top: -52px; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* on phones she runs over the heading: dim it meanwhile */
+  @media (max-width: 639px) { .um-sec .head { transition: opacity .3s; } .um-sec[data-phase="seq"] .head { opacity: .18; } }
+  /* opening (not when skipping or already done): canopy springs open with a little overshoot, petals fall, text line by line */
+  .um:not([data-phase="done"]) .is-open .um-canopy { animation: umOpen .7s cubic-bezier(.25, .7, .35, 1) backwards; }
+  .um:not([data-phase="done"]) .is-open .um-burst i { animation: umFall var(--t) calc(.15s + var(--d)) ease-in forwards; }
+  .um:not([data-phase="done"]) .is-open .um-text::before { animation: umFade .5s .3s backwards; }
+  .um:not([data-phase="done"]) .is-open :is(h3, .um-tagline, .um-hl li, .um-tags, .um-links) {
+    animation: umLine .4s calc(350ms + var(--k) * 120ms) ease-out backwards; }
+  @media (max-width: 639px) { .um:not([data-phase="done"]) .is-open .um-text { animation: umFade .5s .3s backwards; } }
+  /* once done: gentle sway from the pole's foot, each on its own rhythm */
+  .um[data-phase="done"] .um-sway { animation: umSway calc(4.2s + var(--i) * 1.3s) calc(var(--i) * -1.7s) ease-in-out infinite; }
+}
+@media (prefers-reduced-motion: reduce) { .um-drift, .um-burst { display: none; } }
+@keyframes umOpen { 0% { scale: .15 1; } 55% { scale: 1.07 1; } 78% { scale: .98 1; } 100% { scale: 1 1; } }
+@keyframes umLine { from { opacity: 0; translate: 0 8px; } }
+@keyframes umFade { from { opacity: 0; } }
+@keyframes umFall { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 12% { opacity: .95; } 100% { opacity: 0; transform: translate(26px, calc(var(--ih) * .7)) rotate(380deg); } }
+@keyframes umDrift { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 8% { opacity: .55; } 50% { transform: translate(50vw, 40px) rotate(200deg); }
+  92% { opacity: .55; } 100% { opacity: 0; transform: translate(calc(100vw + 48px), 90px) rotate(420deg); } }
+@keyframes umSway { 0%, 100% { rotate: 0deg; } 25% { rotate: .8deg; } 75% { rotate: -.8deg; } }
+@keyframes umRun { from { translate: 0 0; rotate: -2deg; } to { translate: 0 -6px; rotate: -5deg; } }
+@keyframes umLeap { 0% { translate: 0 0; opacity: 1; } 40% { translate: 0 -70px; opacity: 1; } 100% { translate: 0 -30px; opacity: 0; } }
 
 /* ---------- Leadership & achievements ---------- */
 .two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: clamp(32px, 5vw, 64px); }

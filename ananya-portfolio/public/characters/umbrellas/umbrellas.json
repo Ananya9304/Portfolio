@@ -1,0 +1,12 @@
+{
+  "red": {
+    "poleX": 0.52,
+    "canopyBottomY": 0.43,
+    "project": "CEditor \u2014 Code Editor"
+  },
+  "purple": {
+    "poleX": 0.5,
+    "canopyBottomY": 0.49,
+    "project": "AI Resume Analyzer"
+  }
+}

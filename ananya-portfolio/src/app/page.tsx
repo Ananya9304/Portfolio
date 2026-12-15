@@ -16,7 +16,7 @@ export default function Home() {
       <Nav />
       <Hero />
       <Techniques />
-      <SectionIntro character="volt"><Projects /></SectionIntro>
+      <Projects />
       <SectionIntro character="wind"><Leadership /></SectionIntro>
       <SectionIntro character="flame">
         <Journey />

@@ -25,10 +25,9 @@ const SILHOUETTE_MOVES = 4;
 /** Element-styled reveals: which items get a stagger index, and how long the reveal runs.
  *  Delays/durations here must match the matching block in globals.css. */
 const flameContactStart = (steps: number) => (steps - 1) * 160 + 750 + 150;
-/** The water section (Techniques) runs its own in-stage intro, so it isn't handled here. */
-type Character = Exclude<MoveName, "water">;
+/** Techniques (water) and Projects (volt) run their own in-stage sequences, so they aren't handled here. */
+type Character = Exclude<MoveName, "water" | "volt">;
 const REVEALS: Record<Character, { groups: string[]; total: (n: number[]) => number }> = {
-  volt: { groups: [".p"], total: ([n]) => 150 + (n - 1) * 180 + 650 },                    // flash + jitter + border crackle
   wind: { groups: [".row"], total: ([n]) => Math.max(100 + (n - 1) * 90 + 700, 2400) },  // blow-in (+ petals)
   flame: {
     groups: [".st", ".contact .mail, .contact .links > *"],

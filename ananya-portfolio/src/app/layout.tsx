@@ -21,7 +21,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en" className={`${display.variable} ${body.variable} ${title.variable} ${antique.variable} ${brush.variable}`}>
       <body>
         {/* Section intros hide content until JS reveals it — show everything when JS is off */}
-        <noscript dangerouslySetInnerHTML={{ __html: "<style>.intro section > .wrap{opacity:1!important;transform:none!important}.kk-hang{visibility:visible!important}</style>" }} />
+        <noscript dangerouslySetInnerHTML={{ __html: "<style>.intro section > .wrap{opacity:1!important;transform:none!important}.kk-hang{visibility:visible!important}.um-canopy{scale:1!important}.um-text{opacity:1!important;pointer-events:auto!important}</style>" }} />
         {children}
       </body>
     </html>

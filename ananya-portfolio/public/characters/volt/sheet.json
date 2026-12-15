@@ -1,0 +1,11 @@
+{
+  "image": "sheet.webp",
+  "frameWidth": 572,
+  "frameHeight": 360,
+  "rows": 4,
+  "cols": 3,
+  "anchorX": 270,
+  "facing": "left",
+  "moves": ["Volt Step", "Arc Split", "Static Pierce", "Thunderbloom"],
+  "frames": ["wind-up", "strike", "finish"]
+}

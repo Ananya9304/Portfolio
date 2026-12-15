@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { CHARACTERS, TECHNIQUES } from "@/data/portfolio";
 import { shakeScreen, useReplayIntro } from "@/lib/useReplayIntro";
+import { timeline } from "@/lib/timeline";
 import { useFx } from "./FxProvider";
 import Silhouette from "./Silhouette";
 import { SpriteFrame, useSpriteMeta } from "./Sprite";
@@ -99,21 +100,7 @@ export default function Techniques() {
     cancel();
     const ctl = new AbortController();
     run.current = ctl;
-    // One timeline, one clock: every wait ends at a fixed offset from t0 (rAF-driven), so steps never drift or overlap.
-    const t0 = performance.now();
-    let end = 0;
-    const wait = (ms: number) => new Promise<boolean>((resolve) => {
-      end += ms;
-      let raf = 0;
-      const onAbort = () => { cancelAnimationFrame(raf); resolve(false); };
-      const tick = (now: number) => {
-        if (now - t0 >= end) { ctl.signal.removeEventListener("abort", onAbort); resolve(!ctl.signal.aborted); }
-        else raf = requestAnimationFrame(tick);
-      };
-      if (ctl.signal.aborted) return resolve(false);
-      ctl.signal.addEventListener("abort", onAbort, { once: true });
-      raf = requestAnimationFrame(tick);
-    });
+    const wait = timeline(ctl.signal);
 
     setGeo(measure());
     setStep(-1);
