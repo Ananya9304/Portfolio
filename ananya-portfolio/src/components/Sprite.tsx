@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 
 // ============================================================
-//  Sprite-sheet helpers used by SectionIntro.
+//  Sprite-sheet helpers used by the section intros (Techniques, Projects, Journey).
 //  Sheet layout: rows = moves, cols = wind-up / strike / finish.
 //  Size comes from CSS: set --sh (frame height) on a parent.
 // ============================================================
@@ -16,9 +16,6 @@ export type SpriteMeta = {
   anchorX: number; // character's feet / body centre inside a frame, in sheet px
   moves: string[];
 };
-
-/** Frame durations: wind-up, strike, finish (ms). */
-export const FRAME_MS = [180, 120, 350] as const;
 
 const cache = new Map<string, Promise<SpriteMeta | null>>();
 

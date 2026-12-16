@@ -1,0 +1,11 @@
+{
+  "image": "sheet.webp",
+  "frameWidth": 466,
+  "frameHeight": 360,
+  "rows": 4,
+  "cols": 3,
+  "anchorX": 234,
+  "facing": "front",
+  "moves": ["Rising Flame", "Sun Crest", "Twin Blaze", "Solar Burst"],
+  "frames": ["wind-up", "strike", "finish"]
+}

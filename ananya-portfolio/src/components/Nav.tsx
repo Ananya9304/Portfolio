@@ -6,7 +6,6 @@ import { PROFILE } from "@/data/portfolio";
 const LINKS = [
   ["skills", "Techniques"],
   ["work", "Projects"],
-  ["leadership", "Leadership"],
   ["path", "Journey"],
   ["contact", "Contact"],
 ] as const;

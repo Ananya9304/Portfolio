@@ -7,7 +7,7 @@ import type { MoveName } from "@/data/portfolio";
 
 type Pt = [number, number];
 type Effect = { dur: number; draw: (p: number) => void; t?: number };
-type Particle = { x: number; y: number; vx: number; vy: number; l: number; d: number; s: number; rgb: string; petal?: boolean; star?: boolean; rot?: number; vr?: number };
+type Particle = { x: number; y: number; vx: number; vy: number; l: number; d: number; s: number; rgb: string; star?: boolean };
 
 export type FxEngine = {
   play: (name: MoveName | "slash", ...args: number[]) => void;
@@ -105,37 +105,15 @@ export function createFx(cv: HTMLCanvasElement): FxEngine {
     flame() {
       const pts: Pt[] = [], cx = W / 2, cy = H / 2, m = Math.min(W, H) * 0.4;
       for (let i = 0; i <= 160; i++) { const t = i / 160, an = t * Math.PI * 3.2, r = 30 + m * t; pts.push([cx + Math.cos(an) * r, cy + Math.sin(an) * r * 0.8]); }
-      const layers: [number, string, number][] = [[1, "#fff1c2", 10], [1.06, "#ff7a1a", 18], [0.94, "#d7261e", 12]];
+      // golden-yellow core → orange → deep ember edge
+      const layers: [number, string, number][] = [[1, "#fff1a8", 10], [1.07, "#ffc928", 16], [0.94, "#ff8a1a", 14], [1.13, "#e0461a", 6]];
       return { dur: 1700, draw(p) {
         let k: Pt | undefined;
         layers.forEach(([s, col, w], j) => {
-          const r = trail(pts.map(q => [cx + (q[0] - cx) * s, cy + (q[1] - cy) * s] as Pt), p, col, w, "#ff5a00");
+          const r = trail(pts.map(q => [cx + (q[0] - cx) * s, cy + (q[1] - cy) * s] as Pt), p, col, w, "#ff8a1a");
           if (!j) k = r;
         });
-        if (k && p < 0.65) spray(k[0], k[1], "255,150,40", 7, true);
-      } };
-    },
-
-    wind() {
-      const arcs = [...Array(6)].map((_, i) => {
-        const pts: Pt[] = [], y = H * (0.2 + i * 0.12), bend = R(80, 180) * (i % 2 ? 1 : -1);
-        for (let j = 0; j <= 60; j++) { const t = j / 60; pts.push([W * (-0.05 + 1.1 * t), y + Math.sin(t * Math.PI) * bend]); }
-        return pts;
-      });
-      return { dur: 1500, draw(p) {
-        arcs.forEach((a, i) => {
-          const q = Math.max(0, p * 1.25 - i * 0.05);
-          if (q > 0) {
-            const k = trail(a, Math.min(1, q), i % 2 ? "#e9fff3" : "#4fd99a", i % 2 ? 3 : 6, "#4fd99a", 1.9);
-            if (k && q < 0.5 && Math.random() < 0.5) spray(k[0], k[1], "180,255,215", 1);
-          }
-        });
-        // a few pink petals carried along by the gusts
-        if (p < 0.6 && Math.random() < 0.22) {
-          const a = arcs[Math.floor(Math.random() * arcs.length)];
-          const k = a[Math.floor(Math.min(1, p * 1.9) * (a.length - 1))];
-          parts.push({ x: k[0], y: k[1], vx: R(2, 5), vy: R(-1.5, 0.5), l: 1, d: R(0.008, 0.014), s: R(4, 7), rgb: "255,168,205", petal: true, rot: R(0, 6.28), vr: R(-0.15, 0.15) });
-        }
+        if (k && p < 0.65) { spray(k[0], k[1], "255,201,40", 5, true); spray(k[0], k[1], "255,138,26", 3, true); }
       } };
     },
   };
@@ -151,14 +129,11 @@ export function createFx(cv: HTMLCanvasElement): FxEngine {
     c.save(); c.globalCompositeOperation = "lighter";
     for (let i = parts.length - 1; i >= 0; i--) {
       const q = parts[i];
-      q.x += q.vx; q.y += q.vy; q.vy += q.petal || q.star ? 0.012 : 0.05; q.l -= q.d;
+      q.x += q.vx; q.y += q.vy; q.vy += q.star ? 0.012 : 0.05; q.l -= q.d;
       if (q.l <= 0) { parts.splice(i, 1); continue; }
       c.fillStyle = `rgba(${q.rgb},${q.l})`;
       c.beginPath();
-      if (q.petal) {
-        q.rot! += q.vr!;
-        c.ellipse(q.x, q.y, q.s, q.s * 0.45, q.rot!, 0, 7); // tumbling petal
-      } else if (q.star) {
+      if (q.star) {
         const r = q.s * (0.6 + 0.4 * Math.sin(q.l * 18)), t = r * 0.22; // twinkle: 4-point star
         c.moveTo(q.x, q.y - r); c.lineTo(q.x + t, q.y - t); c.lineTo(q.x + r, q.y); c.lineTo(q.x + t, q.y + t);
         c.lineTo(q.x, q.y + r); c.lineTo(q.x - t, q.y + t); c.lineTo(q.x - r, q.y); c.lineTo(q.x - t, q.y - t); c.closePath();

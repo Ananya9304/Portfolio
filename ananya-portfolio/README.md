@@ -26,11 +26,11 @@ src/
 │   ├── FxProvider.tsx    canvas + useFx() hook, intro slash, click slash
 │   ├── Techniques.tsx    character cards + Unleash buttons
 │   ├── Silhouette.tsx    default ink character (SVG)
-│   ├── Hero.tsx, Nav.tsx, Projects.tsx, Leadership.tsx, Journey.tsx, Contact.tsx
+│   ├── Hero.tsx, Nav.tsx, Projects.tsx, Journey.tsx, Contact.tsx
 ├── data/
 │   └── portfolio.ts      ★ ALL CONTENT — name, skills, projects, links
 └── lib/
-    └── effects.ts        the move animation engine (water, thunder, wind, flame, slash)
+    └── effects.ts        the move animation engine (water, volt, flame, slash)
 public/
 └── characters/           put your character pictures here
 ```

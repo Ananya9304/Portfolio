@@ -24,7 +24,7 @@ button { font: inherit; cursor: pointer; }
 section { padding: clamp(64px, 10vw, 120px) 0; }
 .alt { background: transparent; }
 /* Glass panel: shared by the text-heavy blocks */
-.two > div, .steps, .contact .wrap {
+.steps, .contact .wrap {
   background: var(--panel);
   -webkit-backdrop-filter: blur(8px);
   backdrop-filter: blur(8px);
@@ -220,73 +220,22 @@ a.done .seal { display: inline-block; animation: seal .35s cubic-bezier(.3, 1.6,
 @keyframes kkInk { from { opacity: 0; transform: translateY(-4px); filter: blur(1.5px); } }
 @keyframes kkSway { 0%, 100% { rotate: 0deg; } 25% { rotate: .6deg; } 75% { rotate: -.6deg; } }
 
-/* ---------- Section intros (SectionIntro.tsx) ---------- */
-.intro { position: relative; }
-.intro-stage { position: absolute; inset: 0; z-index: 7; overflow: hidden; pointer-events: none; }
-.intro-band { position: absolute; left: 0; right: 0; }
-.intro-char { --sh: 300px; position: absolute; left: 24%; top: 50%; width: 0; height: var(--sh); translate: 0 -50%; }
+/* ---------- Shared by the intros (Techniques, Projects, Journey) ---------- */
 /* Sprite frame size from --sh (height), --ar (frame aspect) and --ax (anchor x as a fraction), set by SpriteFrame */
 .sprite { position: absolute; bottom: 0; height: var(--sh); width: calc(var(--sh) * var(--ar)); background-repeat: no-repeat; pointer-events: none;
   left: calc(-1 * var(--sh) * var(--ar) * var(--ax)); }
-.intro-char.in { animation: charIn .3s cubic-bezier(.2, .9, .3, 1) both; }
-.intro-char.out { animation: charOut .3s ease-in both; }
-@keyframes charIn { from { transform: translateX(-60vw); opacity: 0; } }
-@keyframes charOut { to { transform: translateX(80vw); opacity: 0; } }
 /* silhouette fallback: lean back on wind-up, dash forward on strike */
 .intro-sil { position: absolute; bottom: 0; height: var(--sh); width: calc(var(--sh) * 200 / 260); left: calc(var(--sh) * -100 / 260); transform-origin: 50% 100%; transition: transform .12s cubic-bezier(.2, .9, .3, 1); }
 .intro-sil svg { width: 100%; height: 100%; }
 .intro-sil.windup { transform: translateX(-16px) rotate(-5deg); transition-duration: .18s; }
 .intro-sil.strike { transform: translateX(56px) skewX(-12deg); filter: drop-shadow(0 0 16px var(--cc)); }
-.intro-sil.finish, .intro-char.out .intro-sil { transform: translateX(42px); }
+.intro-sil.finish { transform: translateX(42px); }
 .intro-skip { position: absolute; top: 12px; right: clamp(12px, 3vw, 24px); min-height: 40px; padding: 0 16px; pointer-events: auto;
   background: rgba(18, 8, 6, .75); border: 1px solid var(--line); color: var(--mute); font-size: 13px; letter-spacing: .08em; }
 .intro-skip:is(:hover, :focus-visible) { color: var(--ink); border-color: var(--red); }
-@media (max-width: 767px) { .intro-char { --sh: 170px; left: 30%; } }
 /* slight screen shake on every strike */
-html.shaking :is(.scene, .fx, .intro[data-phase="move"], .kk[data-phase="seq"], .um[data-phase="seq"]) { animation: screenShake .26s linear; }
+html.shaking :is(.scene, .fx, .kk[data-phase="seq"], .um[data-phase="seq"], .jr[data-phase="seq"]) { animation: screenShake .26s linear; }
 @keyframes screenShake { 20% { translate: -5px 2px; } 40% { translate: 4px -3px; } 60% { translate: -3px 2px; } 80% { translate: 2px -1px; } }
-
-/* ---------- Element-styled reveals. Timings must match REVEALS in SectionIntro.tsx ---------- */
-@media (prefers-reduced-motion: no-preference) {
-  /* content waits hidden for its intro */
-  .intro:not([data-phase="reveal"]):not([data-phase="done"]) section > .wrap { opacity: 0; transform: translateY(30px); }
-  .intro[data-phase="reveal"] section > .wrap { animation: rvWrap .35s ease-out backwards; }
-  .intro[data-phase="reveal"] :is(h2, .head p, .contact .wrap > p) { animation: rvHead .45s ease-out backwards; }
-
-  /* wind: rows blow in from the left, blurred and skewed, then settle (+ petals) */
-  .intro[data-el="wind"][data-phase="reveal"] .row { animation: gust .7s calc(100ms + var(--rv-i, 0) * 90ms) cubic-bezier(.2, .8, .3, 1) backwards; }
-
-  /* flame: timeline items burn in from the bottom, then the contact links ignite */
-  .intro[data-el="flame"][data-phase="reveal"] .st-in { animation: burnIn .75s calc(var(--rv-i, 0) * 160ms) cubic-bezier(.4, 0, .2, 1) backwards; }
-  .intro[data-el="flame"][data-phase="reveal"] .st { animation: stLine .2s calc(var(--rv-i, 0) * 160ms + 600ms) backwards; }
-  .intro[data-el="flame"][data-phase="reveal"] .st::before { animation: sealIn .3s calc(var(--rv-i, 0) * 160ms + 600ms) backwards; }
-  .intro[data-el="flame"][data-phase="reveal"] .burn { animation: burnEdge .75s calc(var(--rv-i, 0) * 160ms) cubic-bezier(.4, 0, .2, 1); }
-  .intro[data-el="flame"][data-phase="reveal"] .burn i { animation: ember .55s linear infinite; }
-  .intro[data-el="flame"][data-phase="reveal"] .contact .wrap { animation-delay: calc(var(--contact-start, 0ms) - 250ms); }
-  .intro[data-el="flame"][data-phase="reveal"] .contact :is(h2, .wrap > p) { animation-delay: calc(var(--contact-start, 0ms) - 150ms); }
-  .intro[data-el="flame"][data-phase="reveal"] .contact :is(.mail, .links > *) { animation: ignite .7s calc(var(--contact-start, 0ms) + var(--rv-i, 0) * 220ms) ease-out backwards; }
-}
-@keyframes rvWrap { from { opacity: 0; transform: translateY(30px); } }
-@keyframes rvHead { from { opacity: 0; translate: -24px 12px; } }
-@keyframes sealIn { from { opacity: 0; scale: 1.8; rotate: -20deg; } }
-@keyframes gust { 0% { opacity: 0; transform: translateX(-70px) skewX(-14deg); filter: blur(6px); } 60% { opacity: 1; transform: translateX(6px) skewX(4deg); filter: blur(0); } 100% { transform: none; } }
-@keyframes burnIn { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
-@keyframes stLine { from { border-top-color: transparent; } }
-@keyframes burnEdge { 0% { bottom: 8px; opacity: 1; } 88% { opacity: 1; } 100% { bottom: calc(100% - 28px); opacity: 0; } }
-@keyframes ember { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--dx, 4px), -26px); opacity: 0; } }
-@keyframes ignite { 0% { opacity: 0; filter: brightness(.3); } 35% { opacity: 1; filter: brightness(1.6); box-shadow: 0 0 0 1px #ff7a1a, 0 0 26px 6px rgba(255, 122, 26, .75); color: #ffd9a8; } 100% { filter: none; } }
-
-/* wind petals drifting across during the reveal */
-.petals { position: absolute; inset: 0; z-index: 6; overflow: hidden; pointer-events: none; }
-.petals i { position: absolute; left: -20px; top: var(--y); width: var(--s); height: calc(var(--s) * .6); border-radius: 100% 0 100% 0; opacity: 0;
-  background: linear-gradient(135deg, #ffd6e6, #ff8fbf); animation: petal var(--t) var(--d) ease-in-out forwards; }
-@keyframes petal { 0% { opacity: 0; transform: translate(0, 0) rotate(0); } 10% { opacity: .95; } 50% { transform: translate(50vw, 30px) rotate(270deg); } 100% { opacity: 0; transform: translate(calc(100vw + 40px), 70px) rotate(540deg); } }
-/* flame: burning edge that climbs each timeline item */
-.burn { position: absolute; left: 0; right: 24px; bottom: 8px; height: 3px; opacity: 0; pointer-events: none;
-  background: linear-gradient(90deg, transparent, #ff7a1a 15%, #ffd27a 50%, #ff7a1a 85%, transparent); box-shadow: 0 0 14px 4px rgba(255, 122, 26, .75); }
-.burn i { position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: #ffb35c; box-shadow: 0 0 6px 2px rgba(255, 122, 26, .8); }
-.burn i:nth-child(1) { left: 14%; --dx: -5px; } .burn i:nth-child(2) { left: 38%; --dx: 6px; animation-delay: -.2s !important; }
-.burn i:nth-child(3) { left: 63%; --dx: -3px; animation-delay: -.35s !important; } .burn i:nth-child(4) { left: 86%; --dx: 4px; animation-delay: -.1s !important; }
 
 /* ---------- Projects: Japanese umbrellas / wagasa (Projects.tsx) ----------
    Sequence: girl runs in (600ms) → 2 moves (260/160/450ms, 300ms apart) → purple canopy springs open (700ms),
@@ -413,23 +362,75 @@ html.shaking :is(.scene, .fx, .intro[data-phase="move"], .kk[data-phase="seq"], 
 @keyframes umRun { from { translate: 0 0; rotate: -2deg; } to { translate: 0 -6px; rotate: -5deg; } }
 @keyframes umLeap { 0% { translate: 0 0; opacity: 1; } 40% { translate: 0 -70px; opacity: 1; } 100% { translate: 0 -30px; opacity: 0; } }
 
-/* ---------- Leadership & achievements ---------- */
-.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: clamp(32px, 5vw, 64px); }
-.two > div { padding: clamp(20px, 4vw, 36px); }
-.two h2 { margin-bottom: 24px; }
-.row { padding: 18px 0; border-top: 1px solid var(--line); }
-.row h3 { font-size: 22px; }
-.row b { display: block; color: var(--red); font-size: 15px; margin-top: 4px; }
-.row p { color: var(--mute); margin: 6px 0 0; }
-.ach h3 { color: var(--amber); }
+/* ---------- Journey (Journey.tsx) ----------
+   He rises in the centre (220/260/500ms) → pause 400 → three moves (wind-up 260 / strike 160 + flame FX / finish 500),
+   each followed by a group burning in (750ms: a golden edge wipes upward, with embers; then the marker stamps in). */
+.jr-sec { overflow-x: clip; }
+.jr { --sh: 320px; --gold: #f5a524; position: relative; }
+@media (max-width: 639px) { .jr { --sh: 190px; } }
+.steps { padding: clamp(20px, 3vw, 32px) clamp(20px, 4vw, 40px) clamp(24px, 4vw, 40px); }
 
-/* ---------- Journey ---------- */
-.steps { padding: clamp(28px, 4vw, 40px) clamp(20px, 4vw, 36px) clamp(12px, 2vw, 20px); display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 220px), 1fr)); }
-.st { padding: 28px 24px 8px 0; border-top: 2px solid var(--line); position: relative; }
-.st::before { content: ""; position: absolute; top: -8px; left: 0; width: 14px; height: 14px; background: var(--red); transform: rotate(45deg); }
-.st b { font-family: var(--font-display), serif; font-size: 30px; display: block; color: var(--red); }
-.st h3 { font: 700 20px/1.2 var(--font-body), sans-serif; margin: 6px 0 8px; }
-.st p { color: var(--mute); margin: 0; font-size: 15px; }
+/* Desktop: one row of 5. Each item draws its own piece of the glowing line (::after) and its diamond (::before). */
+.jr-list { list-style: none; margin: 0; padding: 12px 0 0; display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.st { position: relative; padding: 26px 22px 4px 0; }
+.st::after { content: ""; position: absolute; top: -1px; left: 0; right: 0; height: 2px; background: color-mix(in srgb, var(--gold) 70%, transparent);
+  box-shadow: 0 0 8px 1px color-mix(in srgb, var(--gold) 45%, transparent); }
+.st::before { content: ""; position: absolute; z-index: 1; top: -7px; left: 0; width: 14px; height: 14px; background: var(--gold); transform: rotate(45deg);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--gold) 70%, transparent); }
+.st-body { position: relative; }
+.st b { display: block; font: 400 22px/1.1 var(--font-title), var(--font-display), serif; letter-spacing: .03em; color: var(--gold); }
+.st h3 { font: 700 17px/1.3 var(--font-body), sans-serif; color: var(--ink); margin: 8px 0 6px; }
+.st p { color: var(--mute); margin: 0; font-size: 14px; line-height: 1.5; }
+
+/* Tablet: still one row; scrolls sideways with snap when the five don't fit */
+@media (max-width: 1023px) {
+  .jr-list { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain; padding-bottom: 12px;
+    scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--gold) 55%, transparent) transparent; }
+  .st { flex: 0 0 clamp(200px, 30vw, 240px); scroll-snap-align: start; }
+}
+/* Phone: vertical, line on the left */
+@media (max-width: 639px) {
+  .jr-list { display: block; overflow: visible; padding: 4px 0 0; }
+  .st { padding: 0 0 26px 26px; }
+  .st:last-child { padding-bottom: 4px; }
+  .st::after { top: 0; bottom: 0; left: -1px; right: auto; width: 2px; height: auto; }
+  .st::before { top: 5px; left: -7px; }
+}
+
+/* the fire warrior: zero-width box at his body anchor, centred, feet on the line; he never moves sideways */
+.jr-char { position: absolute; z-index: 3; left: 50%; width: 0; height: var(--sh); pointer-events: none; }
+.jr-pose { position: absolute; inset: 0; transform-origin: 0 100%; transition: opacity .4s ease-in; }
+.jr-pose.is-seq { animation: jrAppear .22s ease-out backwards; }
+.jr-pose.is-out { opacity: 0; }
+/* breathing between moves; jrAppear stays first in the list so toggling this never restarts the fade-in */
+.jr-pose.is-ready { animation: jrAppear .22s ease-out backwards, kkBreathe 1.6s ease-in-out infinite; }
+@keyframes jrAppear { from { opacity: 0; } }
+.jr-skip { z-index: 4; top: calc(100% + 12px); right: 0; }
+
+/* burn-in: golden edge climbing each item, with embers */
+.burn { position: absolute; left: -6px; right: -6px; bottom: 0; height: 3px; opacity: 0; pointer-events: none;
+  background: linear-gradient(90deg, transparent, #f5a524 15%, #ffe6a8 50%, #f5a524 85%, transparent); box-shadow: 0 0 14px 4px rgba(245, 165, 36, .7); }
+.burn i { position: absolute; bottom: 0; width: 4px; height: 4px; border-radius: 50%; background: #ffd27a; box-shadow: 0 0 6px 2px rgba(245, 165, 36, .85); }
+.burn i:nth-child(1) { left: 14%; --dx: -5px; } .burn i:nth-child(2) { left: 38%; --dx: 6px; animation-delay: -.2s !important; }
+.burn i:nth-child(3) { left: 63%; --dx: -3px; animation-delay: -.35s !important; } .burn i:nth-child(4) { left: 86%; --dx: 4px; animation-delay: -.1s !important; }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* he performs over the heading: dim it meanwhile */
+  .jr-sec .head { transition: opacity .3s; }
+  .jr-sec[data-phase="seq"] .head { opacity: .2; }
+  /* waiting to burn in: content and marker hidden (the panel and line stay) */
+  .jr:not([data-phase="done"]) .st:not(.is-on) .st-in { visibility: hidden; }
+  .jr:not([data-phase="done"]) .st:not(.is-on)::before { opacity: 0; }
+  /* burning in (not when skipping or already done): all items of a group together */
+  .jr:not([data-phase="done"]) .is-on .st-in { animation: burnIn .75s cubic-bezier(.4, 0, .2, 1) backwards; }
+  .jr:not([data-phase="done"]) .is-on .burn { animation: burnEdge .75s cubic-bezier(.4, 0, .2, 1) backwards; }
+  .jr:not([data-phase="done"]) .is-on .burn i { animation: ember .55s linear infinite; }
+  .jr:not([data-phase="done"]) .is-on::before { animation: sealIn .3s .6s backwards; }
+}
+@keyframes burnIn { from { clip-path: inset(100% -12px -12px -12px); } to { clip-path: inset(-12px -12px -12px -12px); } }
+@keyframes burnEdge { 0% { bottom: 0; opacity: 1; } 88% { opacity: 1; } 100% { bottom: 100%; opacity: 0; } }
+@keyframes ember { from { transform: translate(0, 0); opacity: 1; } to { transform: translate(var(--dx, 4px), -26px); opacity: 0; } }
+@keyframes sealIn { from { opacity: 0; scale: 1.8; rotate: -20deg; } }
 
 /* ---------- Contact ---------- */
 .contact { text-align: center; }
